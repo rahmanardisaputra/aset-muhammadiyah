@@ -26,6 +26,8 @@
                             <th>Kondisi</th>
                             <th>Penggunaan</th>
                             <th>Pengelola</th>
+                            <th>Berkas Pendukung</th>
+                            <th>Status Berkas</th>
                             @if(auth()->user()->role == 'admin_pcm')
                             <th>Aksi</th>
                             @endif
@@ -43,6 +45,20 @@
                             <td>{{ $gedung->kondisi }}</td>
                             <td>{{ $gedung->penggunaan }}</td>
                             <td>{{ $gedung->pengelola }}</td>
+                            <td>
+                                @if($gedung->berkas_pendukung)
+                                    <a href="{{ asset('storage/' . $gedung->berkas_pendukung) }}" target="_blank" class="btn btn-info btn-sm"><i class="fas fa-file-alt"></i> Lihat</a>
+                                @else
+                                    <span class="badge bg-secondary">Tidak Ada</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if($gedung->status_berkas)
+                                    <span class="badge {{ $gedung->status_berkas == 'asli' ? 'bg-success' : 'bg-warning' }}">{{ ucwords($gedung->status_berkas) }}</span>
+                                @else
+                                    -
+                                @endif
+                            </td>
                             @if(auth()->user()->role == 'admin_pcm')
                             <td>
                                 <a href="{{ route('gedungs.edit', $gedung->id) }}" class="btn btn-warning btn-sm">Edit</a>
@@ -56,7 +72,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="10" class="text-center">Data belum tersedia.</td>
+                            <td colspan="12" class="text-center">Data belum tersedia.</td>
                         </tr>
                         @endforelse
                     </tbody>
