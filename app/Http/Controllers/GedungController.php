@@ -10,8 +10,13 @@ class GedungController extends Controller
 {
     public function index()
     {
-        if (auth()->user()->role == 'admin_pusat') {
+        $role = auth()->user()->role;
+        if ($role == 'admin_pusat') {
             $gedungs = Gedung::with('pcm')->get();
+        } elseif ($role == 'pdm') {
+            $gedungs = Gedung::where('is_valid', 1)->with('pcm')->get();
+        } elseif ($role == 'aum') {
+            $gedungs = Gedung::where('sumber_input', 'AUM')->with('pcm')->get();
         } else {
             $gedungs = Gedung::where('pcm_id', auth()->user()->pcm_id)->with('pcm')->get();
         }
@@ -20,14 +25,15 @@ class GedungController extends Controller
 
     public function create()
     {
-        if (auth()->user()->role == 'admin_pusat') abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm'])) abort(403);
+        
         $pcms = Pcm::where('id', auth()->user()->pcm_id)->get();
         return view('gedungs.create', compact('pcms'));
     }
 
     public function store(Request $request)
     {
-        if (auth()->user()->role == 'admin_pusat') abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm'])) abort(403);
         $request->validate([
             'pcm_id' => 'required',
             'nama_gedung' => 'required',
@@ -38,6 +44,13 @@ class GedungController extends Controller
         
         $data = $request->all();
         $data['pcm_id'] = auth()->user()->pcm_id;
+        if (auth()->user()->role == 'aum') {
+            $data['sumber_input'] = 'AUM';
+            $data['is_valid'] = 0;
+        } else {
+            $data['sumber_input'] = 'PCM';
+            $data['is_valid'] = 1;
+        }
         
         if ($request->hasFile('berkas_pendukung')) {
             $data['berkas_pendukung'] = $request->file('berkas_pendukung')->store('berkas/gedung', 'public');
@@ -49,14 +62,15 @@ class GedungController extends Controller
 
     public function edit(Gedung $gedung)
     {
-        if (auth()->user()->role == 'admin_pusat' || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $gedung->pcm_id)) abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm']) || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $gedung->pcm_id)) abort(403);
+        
         $pcms = Pcm::where('id', auth()->user()->pcm_id)->get();
         return view('gedungs.edit', compact('gedung', 'pcms'));
     }
 
     public function update(Request $request, Gedung $gedung)
     {
-        if (auth()->user()->role == 'admin_pusat' || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $gedung->pcm_id)) abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm']) || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $gedung->pcm_id)) abort(403);
         $request->validate([
             'pcm_id' => 'required',
             'nama_gedung' => 'required',
@@ -78,8 +92,16 @@ class GedungController extends Controller
 
     public function destroy(Gedung $gedung)
     {
-        if (auth()->user()->role == 'admin_pusat' || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $gedung->pcm_id)) abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm']) || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $gedung->pcm_id)) abort(403);
         $gedung->delete();
         return redirect()->route('gedungs.index')->with('success', 'Data Gedung berhasil dihapus.');
+    }
+
+    public function validateData(Gedung $gedung)
+    {
+        if (auth()->user()->role != 'admin_pusat') abort(403);
+        
+        $gedung->update(['is_valid' => 1]);
+        return redirect()->route('gedungs.index')->with('success', 'Data Gedung berhasil divalidasi.');
     }
 }

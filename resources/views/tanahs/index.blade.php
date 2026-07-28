@@ -5,7 +5,7 @@
     <div class="card shadow">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Data Tanah</h5>
-            @if(auth()->user()->role == 'admin_pcm')
+            @if(in_array(auth()->user()->role, ['admin_pcm', 'aum']))
             <a href="{{ route('tanahs.create') }}" class="btn btn-primary btn-sm">Tambah Data</a>
             @endif
         </div>
@@ -29,7 +29,9 @@
                             <th>Arsip Asli</th>
                             <th>Berkas Pendukung</th>
                             <th>Status Berkas</th>
-                            @if(auth()->user()->role == 'admin_pcm')
+                            <th>Sumber Input</th>
+                            <th>Status Validasi</th>
+                            @if(in_array(auth()->user()->role, ['admin_pusat', 'admin_pcm', 'aum']))
                             <th>Aksi</th>
                             @endif
                         </tr>
@@ -61,20 +63,41 @@
                                     -
                                 @endif
                             </td>
-                            @if(auth()->user()->role == 'admin_pcm')
                             <td>
+                                <span class="badge {{ $tanah->sumber_input == 'AUM' ? 'bg-info' : 'bg-secondary' }}">
+                                    {{ $tanah->sumber_input ?? 'PCM' }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($tanah->is_valid)
+                                    <span class="badge bg-success">Valid</span>
+                                @else
+                                    <span class="badge bg-warning text-dark">Belum Valid</span>
+                                @endif
+                            </td>
+                            @if(in_array(auth()->user()->role, ['admin_pusat', 'admin_pcm', 'aum']))
+                            <td>
+                                @if(auth()->user()->role == 'admin_pusat' && !$tanah->is_valid)
+                                <form action="{{ route('tanahs.validate', $tanah->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Validasi data ini?')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success btn-sm">Validasi</button>
+                                </form>
+                                @endif
+                                
+                                @if(auth()->user()->role == 'admin_pcm' || (auth()->user()->role == 'aum' && $tanah->sumber_input == 'AUM'))
                                 <a href="{{ route('tanahs.edit', $tanah->id) }}" class="btn btn-warning btn-sm">Edit</a>
                                 <form action="{{ route('tanahs.destroy', $tanah->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                 </form>
+                                @endif
                             </td>
                             @endif
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="13" class="text-center">Data belum tersedia.</td>
+                            <td colspan="15" class="text-center">Data belum tersedia.</td>
                         </tr>
                         @endforelse
                     </tbody>

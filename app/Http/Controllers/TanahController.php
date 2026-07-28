@@ -10,8 +10,13 @@ class TanahController extends Controller
 {
     public function index()
     {
-        if (auth()->user()->role == 'admin_pusat') {
+        $role = auth()->user()->role;
+        if ($role == 'admin_pusat') {
             $tanahs = Tanah::with('pcm')->get();
+        } elseif ($role == 'pdm') {
+            $tanahs = Tanah::where('is_valid', 1)->with('pcm')->get();
+        } elseif ($role == 'aum') {
+            $tanahs = Tanah::where('sumber_input', 'AUM')->with('pcm')->get();
         } else {
             $tanahs = Tanah::where('pcm_id', auth()->user()->pcm_id)->with('pcm')->get();
         }
@@ -20,8 +25,10 @@ class TanahController extends Controller
 
     public function create()
     {
-        if (auth()->user()->role == 'admin_pusat') abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm'])) abort(403);
+        
         $pcms = Pcm::where('id', auth()->user()->pcm_id)->get();
+        
         $status_tanahs = \App\Models\StatusTanah::all();
         $jenis_tanahs = \App\Models\JenisTanah::all();
         return view('tanahs.create', compact('pcms', 'status_tanahs', 'jenis_tanahs'));
@@ -29,7 +36,7 @@ class TanahController extends Controller
 
     public function store(Request $request)
     {
-        if (auth()->user()->role == 'admin_pusat') abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm'])) abort(403);
         $request->validate([
             'pcm_id' => 'required',
             'lokasi_tanah' => 'required',
@@ -39,7 +46,14 @@ class TanahController extends Controller
         ]);
         
         $data = $request->all();
-        $data['pcm_id'] = auth()->user()->pcm_id; // override with user's pcm_id just in case
+        $data['pcm_id'] = auth()->user()->pcm_id;
+        if (auth()->user()->role == 'aum') {
+            $data['sumber_input'] = 'AUM';
+            $data['is_valid'] = 0;
+        } else {
+            $data['sumber_input'] = 'PCM';
+            $data['is_valid'] = 1; // PCM input is automatically valid
+        }
         
         if ($request->hasFile('berkas_pendukung')) {
             $data['berkas_pendukung'] = $request->file('berkas_pendukung')->store('berkas/tanah', 'public');
@@ -51,8 +65,10 @@ class TanahController extends Controller
 
     public function edit(Tanah $tanah)
     {
-        if (auth()->user()->role == 'admin_pusat' || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $tanah->pcm_id)) abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm']) || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $tanah->pcm_id)) abort(403);
+        
         $pcms = Pcm::where('id', auth()->user()->pcm_id)->get();
+        
         $status_tanahs = \App\Models\StatusTanah::all();
         $jenis_tanahs = \App\Models\JenisTanah::all();
         return view('tanahs.edit', compact('tanah', 'pcms', 'status_tanahs', 'jenis_tanahs'));
@@ -60,7 +76,7 @@ class TanahController extends Controller
 
     public function update(Request $request, Tanah $tanah)
     {
-        if (auth()->user()->role == 'admin_pusat' || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $tanah->pcm_id)) abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm']) || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $tanah->pcm_id)) abort(403);
         $request->validate([
             'pcm_id' => 'required',
             'lokasi_tanah' => 'required',
@@ -82,8 +98,16 @@ class TanahController extends Controller
 
     public function destroy(Tanah $tanah)
     {
-        if (auth()->user()->role == 'admin_pusat' || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $tanah->pcm_id)) abort(403);
+        if (in_array(auth()->user()->role, ['admin_pusat', 'pdm']) || (auth()->user()->role == 'admin_pcm' && auth()->user()->pcm_id != $tanah->pcm_id)) abort(403);
         $tanah->delete();
         return redirect()->route('tanahs.index')->with('success', 'Data Tanah berhasil dihapus.');
+    }
+    
+    public function validateData(Tanah $tanah)
+    {
+        if (auth()->user()->role != 'admin_pusat') abort(403);
+        
+        $tanah->update(['is_valid' => 1]);
+        return redirect()->route('tanahs.index')->with('success', 'Data Tanah berhasil divalidasi.');
     }
 }

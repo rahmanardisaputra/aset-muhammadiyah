@@ -5,7 +5,7 @@
     <div class="card shadow">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Data Gedung</h5>
-            @if(auth()->user()->role == 'admin_pcm')
+            @if(in_array(auth()->user()->role, ['admin_pcm', 'aum']))
             <a href="{{ route('gedungs.create') }}" class="btn btn-primary btn-sm">Tambah Data</a>
             @endif
         </div>
@@ -28,7 +28,9 @@
                             <th>Pengelola</th>
                             <th>Berkas Pendukung</th>
                             <th>Status Berkas</th>
-                            @if(auth()->user()->role == 'admin_pcm')
+                            <th>Sumber Input</th>
+                            <th>Status Validasi</th>
+                            @if(in_array(auth()->user()->role, ['admin_pusat', 'admin_pcm', 'aum']))
                             <th>Aksi</th>
                             @endif
                         </tr>
@@ -59,20 +61,41 @@
                                     -
                                 @endif
                             </td>
-                            @if(auth()->user()->role == 'admin_pcm')
                             <td>
+                                <span class="badge {{ $gedung->sumber_input == 'AUM' ? 'bg-info' : 'bg-secondary' }}">
+                                    {{ $gedung->sumber_input ?? 'PCM' }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($gedung->is_valid)
+                                    <span class="badge bg-success">Valid</span>
+                                @else
+                                    <span class="badge bg-warning text-dark">Belum Valid</span>
+                                @endif
+                            </td>
+                            @if(in_array(auth()->user()->role, ['admin_pusat', 'admin_pcm', 'aum']))
+                            <td>
+                                @if(auth()->user()->role == 'admin_pusat' && !$gedung->is_valid)
+                                <form action="{{ route('gedungs.validate', $gedung->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Validasi data ini?')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success btn-sm">Validasi</button>
+                                </form>
+                                @endif
+                                
+                                @if(auth()->user()->role == 'admin_pcm' || (auth()->user()->role == 'aum' && $gedung->sumber_input == 'AUM'))
                                 <a href="{{ route('gedungs.edit', $gedung->id) }}" class="btn btn-warning btn-sm">Edit</a>
                                 <form action="{{ route('gedungs.destroy', $gedung->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                 </form>
+                                @endif
                             </td>
                             @endif
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="12" class="text-center">Data belum tersedia.</td>
+                            <td colspan="14" class="text-center">Data belum tersedia.</td>
                         </tr>
                         @endforelse
                     </tbody>

@@ -339,6 +339,11 @@
                 </a>
 
                 <div class="menu-section-title mt-4">Pengaturan</div>
+                @if(auth()->user()->role == 'admin_pusat')
+                <a href="{{ route('users.index') }}" class="menu-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                    <i class="fas fa-users-cog"></i> Kelola Pengguna
+                </a>
+                @endif
                 <a href="{{ route('settings.index') }}" class="menu-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                     <i class="fas fa-cog"></i> Settings
                 </a>
@@ -385,7 +390,13 @@
                             <div class="user-profile" data-bs-toggle="dropdown" aria-expanded="false">
                                 <div class="user-info text-end d-none d-sm-block">
                                     <span class="user-name">{{ Auth::user()->name }}</span>
-                                    <span class="user-role">{{ Auth::user()->role == 'admin_pusat' ? 'Admin Pusat' : 'Admin PCM' }}</span>
+                                    <span class="user-role">
+                                        @if(Auth::user()->role == 'admin_pusat') Admin Pusat
+                                        @elseif(Auth::user()->role == 'admin_pcm') Admin PCM
+                                        @elseif(Auth::user()->role == 'aum') Amal Usaha
+                                        @elseif(Auth::user()->role == 'pdm') PDM
+                                        @else {{ Auth::user()->role }} @endif
+                                    </span>
                                 </div>
                                 <div class="user-avatar">
                                     <i class="fas fa-user"></i>
