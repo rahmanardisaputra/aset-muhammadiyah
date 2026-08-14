@@ -41,7 +41,7 @@
                     </select>
                 </div>
 
-                <div class="mb-3" id="pcm-container" style="{{ in_array(old('role', $user->role), ['admin_pcm', 'aum']) ? 'display:block;' : 'display:none;' }}">
+                <div class="mb-3" id="pcm-container" style="{{ old('role', $user->role) == 'admin_pcm' ? 'display:block;' : 'display:none;' }}">
                     <label class="form-label">Naungan PCM (Wajib untuk Admin PCM)</label>
                     <select name="pcm_id" id="pcm_id" class="form-select">
                         <option value="">-- Pilih PCM --</option>
@@ -49,7 +49,16 @@
                             <option value="{{ $pcm->id }}" {{ old('pcm_id', $user->pcm_id) == $pcm->id ? 'selected' : '' }}>{{ $pcm->nama_pcm }}</option>
                         @endforeach
                     </select>
-                    <small class="text-muted">Untuk AUM dan PDM bisa dikosongkan atau diisi jika perlu terikat ke PCM tertentu secara default.</small>
+                </div>
+
+                <div class="mb-3" id="aum-container" style="{{ old('role', $user->role) == 'aum' ? 'display:block;' : 'display:none;' }}">
+                    <label class="form-label">Amal Usaha Muhammadiyah (Wajib untuk AUM)</label>
+                    <select name="aum_id" id="aum_id" class="form-select">
+                        <option value="">-- Pilih AUM --</option>
+                        @foreach($aums as $aum)
+                            <option value="{{ $aum->id }}" {{ old('aum_id', $user->aum_id) == $aum->id ? 'selected' : '' }}>{{ $aum->nama_aum }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <hr class="my-4">
@@ -77,17 +86,26 @@
 <script>
     document.getElementById('role').addEventListener('change', function() {
         var pcmContainer = document.getElementById('pcm-container');
-        if (this.value === 'admin_pcm' || this.value === 'aum') {
+        var aumContainer = document.getElementById('aum-container');
+        
+        if (this.value === 'admin_pcm') {
             pcmContainer.style.display = 'block';
+            aumContainer.style.display = 'none';
+        } else if (this.value === 'aum') {
+            pcmContainer.style.display = 'none';
+            aumContainer.style.display = 'block';
         } else {
             pcmContainer.style.display = 'none';
+            aumContainer.style.display = 'none';
         }
     });
     // Trigger on load
     window.onload = function() {
         var role = document.getElementById('role').value;
-        if (role === 'admin_pcm' || role === 'aum') {
+        if (role === 'admin_pcm') {
             document.getElementById('pcm-container').style.display = 'block';
+        } else if (role === 'aum') {
+            document.getElementById('aum-container').style.display = 'block';
         }
     };
 </script>

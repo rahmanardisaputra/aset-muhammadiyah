@@ -315,7 +315,15 @@
                 <a href="{{ route('pcms.index') }}" class="menu-item {{ request()->routeIs('pcms.*') ? 'active' : '' }}">
                     <i class="fas fa-users-rectangle"></i> Data PCM
                 </a>
+                @endif
                 
+                @if(in_array(auth()->user()->role, ['admin_pusat', 'admin_pcm']))
+                <a href="{{ route('aums.index') }}" class="menu-item {{ request()->routeIs('aums.*') ? 'active' : '' }}">
+                    <i class="fas fa-school"></i> Data AUM
+                </a>
+                @endif
+                
+                @if(auth()->user()->role == 'admin_pusat')
                 <a href="{{ route('status_tanahs.index') }}" class="menu-item {{ request()->routeIs('status_tanahs.*') ? 'active' : '' }}">
                     <i class="fas fa-tags"></i> Status Tanah
                 </a>

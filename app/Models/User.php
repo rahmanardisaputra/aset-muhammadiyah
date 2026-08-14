@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['name', 'email', 'password', 'role', 'pcm_id'])]
+#[Fillable(['name', 'email', 'password', 'role', 'pcm_id', 'aum_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -35,5 +35,10 @@ class User extends Authenticatable
     public function pcm(): BelongsTo
     {
         return $this->belongsTo(Pcm::class);
+    }
+
+    public function aum(): BelongsTo
+    {
+        return $this->belongsTo(Aum::class);
     }
 }

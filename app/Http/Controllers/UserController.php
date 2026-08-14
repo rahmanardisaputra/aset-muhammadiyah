@@ -20,13 +20,14 @@ class UserController extends Controller
     {
         if (auth()->user()->role !== 'admin_pusat') abort(403);
         $pcms = Pcm::all();
+        $aums = \App\Models\Aum::all();
         $roles = [
             'admin_pusat' => 'Admin Pusat',
             'admin_pcm' => 'Admin PCM',
             'aum' => 'Amal Usaha Muhammadiyah (AUM)',
             'pdm' => 'PDM'
         ];
-        return view('users.create', compact('pcms', 'roles'));
+        return view('users.create', compact('pcms', 'aums', 'roles'));
     }
 
     public function store(Request $request)
@@ -37,7 +38,8 @@ class UserController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'role' => 'required|in:admin_pusat,admin_pcm,aum,pdm',
-            'pcm_id' => 'nullable|exists:pcms,id'
+            'pcm_id' => 'nullable|exists:pcms,id',
+            'aum_id' => 'nullable|exists:aums,id'
         ]);
 
         User::create([
@@ -46,6 +48,7 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
             'role' => $request->role,
             'pcm_id' => $request->pcm_id,
+            'aum_id' => $request->aum_id,
         ]);
 
         return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
@@ -55,13 +58,14 @@ class UserController extends Controller
     {
         if (auth()->user()->role !== 'admin_pusat') abort(403);
         $pcms = Pcm::all();
+        $aums = \App\Models\Aum::all();
         $roles = [
             'admin_pusat' => 'Admin Pusat',
             'admin_pcm' => 'Admin PCM',
             'aum' => 'Amal Usaha Muhammadiyah (AUM)',
             'pdm' => 'PDM'
         ];
-        return view('users.edit', compact('user', 'pcms', 'roles'));
+        return view('users.edit', compact('user', 'pcms', 'aums', 'roles'));
     }
 
     public function update(Request $request, User $user)
@@ -71,7 +75,8 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'role' => 'required|in:admin_pusat,admin_pcm,aum,pdm',
-            'pcm_id' => 'nullable|exists:pcms,id'
+            'pcm_id' => 'nullable|exists:pcms,id',
+            'aum_id' => 'nullable|exists:aums,id'
         ]);
 
         $data = [
@@ -79,6 +84,7 @@ class UserController extends Controller
             'email' => $request->email,
             'role' => $request->role,
             'pcm_id' => $request->pcm_id,
+            'aum_id' => $request->aum_id,
         ];
 
         if ($request->filled('password')) {

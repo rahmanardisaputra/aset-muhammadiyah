@@ -20,4 +20,9 @@ class Pcm extends Model
     {
         return $this->hasMany(Gedung::class);
     }
+
+    public function aums()
+    {
+        return $this->hasMany(Aum::class);
+    }
 }

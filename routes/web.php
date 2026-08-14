@@ -26,6 +26,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/home', [HomeController::class, 'index'])->name('home');
     Route::resource('users', UserController::class);
     Route::resource('pcms', PcmController::class);
+    Route::resource('aums', \App\Http\Controllers\AumController::class);
     Route::post('/tanahs/{tanah}/validate', [TanahController::class, 'validateData'])->name('tanahs.validate');
     Route::resource('tanahs', TanahController::class);
     
